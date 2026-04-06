@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* RODIX Theme utilities — CSS vars injected by ThemeProvider at runtime */
+@layer base {
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    font-family: var(--font-body), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading), Georgia, serif;
+  }
+}
+
+@layer utilities {
+  .container-theme {
+    max-width: var(--container-max-width);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+  
+  .rounded-theme { border-radius: var(--radius); }
+  .rounded-theme-sm { border-radius: var(--radius-sm); }
+  .rounded-theme-lg { border-radius: var(--radius-lg); }
+}

@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "name": "RODIX Theme",
+    "version": "1.0.0",
+    "style": "warm-natural"
+  },
+  "colors": {
+    "primary": "#C4724A",
+    "primary_hover": "#A85C38",
+    "secondary": "#8BA888",
+    "background": "#FAF7F2",
+    "surface": "#F0EAE0",
+    "border": "#E0D5C8",
+    "text_primary": "#2C1810",
+    "text_secondary": "#6B5744",
+    "text_muted": "#9C8472",
+    "accent": "#D4A853",
+    "error": "#C0392B",
+    "success": "#27AE60"
+  },
+  "typography": {
+    "font_heading": "Playfair Display",
+    "font_body": "DM Sans",
+    "scale": "comfortable"
+  },
+  "layout": {
+    "container_max_width": "1280px",
+    "border_radius": "12px",
+    "border_radius_sm": "6px",
+    "border_radius_lg": "20px"
+  },
+  "header": {
+    "sticky": true,
+    "transparent_on_hero": true,
+    "show_announcement": true,
+    "announcement_text": "🌿 Livraison gratuite dès 300 DH",
+    "announcement_bg": "#C4724A"
+  },
+  "hero": {
+    "height": "100vh",
+    "overlay_opacity": 0.35,
+    "text_position": "center"
+  },
+  "product_card": {
+    "show_quick_add": true,
+    "show_wishlist": true,
+    "show_badges": true,
+    "image_ratio": "4/5",
+    "hover_effect": "zoom"
+  },
+  "cart": {
+    "type": "drawer",
+    "show_recommendations": true,
+    "free_shipping_threshold": 300
+  },
+  "footer": {
+    "columns": 4,
+    "show_payment_icons": true,
+    "show_social": true
+  }
+}

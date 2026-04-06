@@ -1,0 +1,170 @@
+
+'use client';
+
+import React, { useState, useEffect } from 'react'
+import { useEditorStore } from '@/theme/stores/useEditorStore'
+import Hero from '@/theme/sections/Hero'
+import TrustBadges from '@/theme/sections/TrustBadges'
+import FeaturedProducts from '@/theme/sections/FeaturedProducts'
+import CollectionBanner from '@/theme/sections/CollectionBanner'
+import NewsletterSignup from '@/theme/sections/NewsletterSignup'
+import AnnouncementBar from '@/theme/components/shared/AnnouncementBar'
+import Navigation from '@/theme/components/shared/Navigation'
+import Footer from '@/theme/components/shared/Footer'
+import SectionDPad from '@/theme/components/editor/inline/SectionDPad'
+import type { EditorSection } from '@/theme/stores/useEditorStore'
+
+const mockProducts = [
+  { id: '1', handle: 'huile-argan-pure', title: "Huile d'Argan Pure", short_description: 'Huile pressée à froid, riche en vitamine E', description: '', vendor: 'HINDOR', collection_id: 'soins-visage', tags: ['new', 'bestseller'], created_at: '', images: [{ id: '1', src: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=600&h=750&fit=crop', alt: "Huile d'Argan", width: 600, height: 750 }], variants: [{ id: 'v1', title: '30ml', price: 149, compare_at_price: 199, sku: 'ARG-30', available: true, options: { volume: '30ml' } }] },
+  { id: '2', handle: 'savon-beldi-rose', title: 'Savon Beldi Rose', short_description: 'Savon traditionnel marocain à la rose', description: '', vendor: 'HINDOR', collection_id: 'soins-corps', tags: ['bestseller'], created_at: '', images: [{ id: '2', src: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=600&h=750&fit=crop', alt: 'Savon Beldi', width: 600, height: 750 }], variants: [{ id: 'v2', title: '200g', price: 89, compare_at_price: null, sku: 'SAV-200', available: true, options: { poids: '200g' } }] },
+  { id: '3', handle: 'creme-visage-aloe', title: 'Crème Visage Aloe Vera', short_description: "Hydratation intense 24h à l'aloe vera bio", description: '', vendor: 'HINDOR', collection_id: 'soins-visage', tags: ['new'], created_at: '', images: [{ id: '3', src: 'https://images.unsplash.com/photo-1570194065650-d99fb4bedf0a?w=600&h=750&fit=crop', alt: 'Crème Visage', width: 600, height: 750 }], variants: [{ id: 'v3', title: '50ml', price: 199, compare_at_price: 249, sku: 'CRE-50', available: true, options: { volume: '50ml' } }] },
+  { id: '4', handle: 'masque-ghassoul', title: 'Masque au Ghassoul', short_description: 'Argile marocaine purifiante et détoxifiante', description: '', vendor: 'HINDOR', collection_id: 'soins-visage', tags: ['hot'], created_at: '', images: [{ id: '4', src: 'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=600&h=750&fit=crop', alt: 'Masque Ghassoul', width: 600, height: 750 }], variants: [{ id: 'v4', title: '100g', price: 129, compare_at_price: null, sku: 'GHA-100', available: true, options: { poids: '100g' } }] },
+  { id: '5', handle: 'eau-rose-naturelle', title: 'Eau de Rose Naturelle', short_description: "Hydrolat de rose de Kelaat M'Gouna", description: '', vendor: 'HINDOR', collection_id: 'soins-visage', tags: ['bestseller'], created_at: '', images: [{ id: '5', src: 'https://images.unsplash.com/photo-1592136957897-b2b6ca21e10d?w=600&h=750&fit=crop', alt: 'Eau de Rose', width: 600, height: 750 }], variants: [{ id: 'v5', title: '200ml', price: 79, compare_at_price: null, sku: 'EAU-200', available: true, options: { volume: '200ml' } }] },
+  { id: '6', handle: 'huile-nigelle', title: 'Huile de Nigelle', short_description: 'Thymoquinone, anti-inflammatoire naturel', description: '', vendor: 'HINDOR', collection_id: 'soins-cheveux', tags: ['new'], created_at: '', images: [{ id: '6', src: 'https://images.unsplash.com/photo-1526947425960-945c6e72858f?w=600&h=750&fit=crop', alt: 'Huile Nigelle', width: 600, height: 750 }], variants: [{ id: 'v6', title: '60ml', price: 119, compare_at_price: 149, sku: 'NIG-60', available: true, options: { volume: '60ml' } }] },
+  { id: '7', handle: 'beurre-karite', title: 'Beurre de Karité Brut', short_description: 'Non raffiné, ultra nourrissant pour corps et cheveux', description: '', vendor: 'HINDOR', collection_id: 'soins-corps', tags: ['bestseller'], created_at: '', images: [{ id: '7', src: 'https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=600&h=750&fit=crop', alt: 'Beurre Karité', width: 600, height: 750 }], variants: [{ id: 'v7', title: '150g', price: 99, compare_at_price: null, sku: 'KAR-150', available: true, options: { poids: '150g' } }] },
+  { id: '8', handle: 'serum-vitamine-c', title: 'Sérum Vitamine C', short_description: 'Éclat et unification du teint, actifs naturels', description: '', vendor: 'HINDOR', collection_id: 'soins-visage', tags: ['new', 'hot'], created_at: '', images: [{ id: '8', src: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&h=750&fit=crop', alt: 'Sérum Vitamine C', width: 600, height: 750 }], variants: [{ id: 'v8', title: '30ml', price: 249, compare_at_price: 299, sku: 'VIT-30', available: true, options: { volume: '30ml' } }] },
+]
+
+const mockCollections = [
+  { id: 'c1', handle: 'soins-visage', title: 'Soins Visage', description: 'Sublimez votre éclat naturel', products_count: 12, image: { id: 'ci1', src: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600&h=800&fit=crop', alt: 'Soins Visage', width: 600, height: 800 } },
+  { id: 'c2', handle: 'soins-cheveux', title: 'Soins Cheveux', description: 'Des cheveux nourris et brillants', products_count: 8, image: { id: 'ci2', src: 'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=600&h=800&fit=crop', alt: 'Soins Cheveux', width: 600, height: 800 } },
+  { id: 'c3', handle: 'soins-corps', title: 'Soins Corps', description: 'Rituel beauté de la tête aux pieds', products_count: 15, image: { id: 'ci3', src: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=600&h=800&fit=crop', alt: 'Soins Corps', width: 600, height: 800 } },
+]
+
+export default function HomePage() {
+  const { pages } = useEditorStore()
+  const storeSections = pages['/'] || []
+
+  const [isEditorMode, setIsEditorMode] = useState(false)
+  const [liveSections, setLiveSections] = useState<EditorSection[] | null>(null)
+  const [liveSelectedSectionId, setLiveSelectedSectionId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const isEditor = typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('editor') === 'true'
+    setIsEditorMode(isEditor)
+    if (!isEditor) return
+
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'SECTIONS_UPDATE' && Array.isArray(event.data.sections)) {
+        setLiveSections(event.data.sections)
+      }
+      if (event.data?.type === 'SELECTED_SECTION_UPDATE') {
+        setLiveSelectedSectionId(event.data.sectionId)
+      }
+    }
+
+    window.addEventListener('message', handleMessage)
+    return () => window.removeEventListener('message', handleMessage)
+  }, [])
+
+  const homepageSections = liveSections ?? storeSections
+
+  return (
+    <>
+      <div className="flex flex-col space-y-0 pb-24">
+        {homepageSections.map((section) => {
+          if (!section.isVisible) return null
+          
+          const isActive = section.id === liveSelectedSectionId
+          const activeClass = isActive ? "ring-4 ring-primary/40 ring-inset z-40" : ""
+
+          switch (section.type) {
+            case 'header':
+              return (
+                <header 
+                  key={section.id} 
+                  id={section.id} 
+                  className={`${activeClass} ${isEditorMode ? 'hover:outline hover:outline-2 hover:outline-primary/20 hover:outline-offset-[-2px] transition-all' : ''}`}
+                  onClick={(e) => {
+                    if (!isEditorMode) return
+                    // Don't override clicks on editable text
+                    const target = e.target as HTMLElement
+                    if (target.closest('[contenteditable]')) return
+                    
+                    window.dispatchEvent(new CustomEvent('section-active', { detail: { sectionId: section.id } }))
+                    window.parent.postMessage(
+                      { type: 'SECTION_SELECTED_FROM_IFRAME', sectionId: section.id },
+                      '*'
+                    )
+                  }}
+                  style={{ cursor: isEditorMode ? 'pointer' : undefined }}
+                >
+                  <AnnouncementBar id={section.id} settings={section.settings} />
+                  <Navigation id={section.id} settings={section.settings} />
+                </header>
+              )
+            case 'hero':
+              return (
+                <div key={section.id} className={activeClass}>
+                  <Hero
+                    id={section.id}
+                    settings={section.settings}
+                    title={section.settings?.title || 'Authentique Naturelle'}
+                    subtitle={section.settings?.subtitle}
+                    backgroundImage={section.settings?.backgroundImage || "https://images.unsplash.com/photo-1619451334792-150fd785ee74?w=1920&h=1080&fit=crop"}
+                    ctaText={section.settings?.buttonText || "Découvrir nos produits"}
+                    ctaLink={section.settings?.buttonLink || "/collections/all"}
+                  />
+                </div>
+              )
+            case 'trust-badges':
+              return (
+                <div key={section.id} className={activeClass}>
+                  <TrustBadges
+                    id={section.id}
+                    settings={section.settings}
+                  />
+                </div>
+              )
+            case 'featured-products':
+              return (
+                <div key={section.id} className={activeClass}>
+                  <FeaturedProducts
+                    id={section.id}
+                    settings={section.settings}
+                    mockProducts={mockProducts}
+                  />
+                </div>
+              )
+            case 'collections':
+              return (
+                <div key={section.id} className={activeClass}>
+                  <CollectionBanner
+                    id={section.id}
+                    settings={section.settings}
+                    collections={mockCollections}
+                  />
+                </div>
+              )
+            case 'newsletter':
+              return (
+                <div key={section.id} className={activeClass}>
+                  <NewsletterSignup
+                    id={section.id}
+                    settings={section.settings}
+                  />
+                </div>
+              )
+            case 'footer':
+              return (
+                <div key={section.id} className={activeClass}>
+                  <Footer
+                    id={section.id}
+                    settings={section.settings}
+                  />
+                </div>
+              )
+            default:
+              return null
+          }
+        })}
+      </div>
+
+      {/* Single global D-Pad — only shown in editor mode, one instance only, self-manages active section */}
+      {isEditorMode && (
+        <SectionDPad />
+      )}
+    </>
+  )
+}
