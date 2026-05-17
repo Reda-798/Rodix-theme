@@ -6,7 +6,46 @@ import TextInput from '../TextInput'
 import ToggleSwitch from '../ToggleSwitch'
 import ColorPicker from '../ColorPicker'
 import SpacingControl from '../SpacingControl'
-import { Plus, Trash2 } from 'lucide-react'
+import RangeInput from '../RangeInput'
+import ImageInput from '../ImageInput'
+import { 
+  Plus, 
+  Trash2,
+  ShoppingBag, 
+  Search, 
+  Heart, 
+  Menu, 
+  X, 
+  User, 
+  Settings, 
+  Bell, 
+  Mail, 
+  Phone,
+  Trash2 as TrashIcon,
+  Package,
+  Home,
+  MessageSquare,
+  Globe
+} from 'lucide-react'
+
+// Map of names to Lucide icons for the picker
+const LUCIDE_ICONS: Record<string, any> = {
+  'Search': Search,
+  'Heart': Heart,
+  'ShoppingBag': ShoppingBag,
+  'User': User,
+  'Menu': Menu,
+  'Settings': Settings,
+  'Bell': Bell,
+  'Mail': Mail,
+  'Phone': Phone,
+  'Trash2': TrashIcon,
+  'Package': Package,
+  'Home': Home,
+  'MessageSquare': MessageSquare,
+  'Globe': Globe,
+  'X': X
+}
 
 interface HeaderSettingsFormProps {
   sectionId: string
@@ -89,7 +128,7 @@ export default function HeaderSettingsForm({ sectionId, settings }: HeaderSettin
         </div>
 
         {settings?.logo_type === 'image' && (
-          <TextInput 
+          <ImageInput 
             label="Logo Image URL" 
             value={settings?.logo_image || ''} 
             onChange={(val) => handleChange('logo_image', val)}
@@ -148,34 +187,156 @@ export default function HeaderSettingsForm({ sectionId, settings }: HeaderSettin
         />
       </div>
 
+      {/* ─── Utility Icons Library ─── */}
+      <div className="pt-6 border-t border-gray-100 space-y-4">
+        <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2 mb-2">
+          <span className="w-3 h-3 rounded-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]" />
+          Utility Icons Library
+        </h3>
+
+        {/* Global Fixed Library */}
+        <div className="p-3 bg-gray-50/50 rounded-xl border border-gray-100 shadow-inner">
+          <label className="text-[9px] font-bold text-gray-400 uppercase tracking-tight block mb-2">Click to Add Icon</label>
+          <div className="grid grid-cols-6 gap-2 max-h-[160px] overflow-y-auto pr-1">
+            {['Search', 'Heart', 'ShoppingBag', 'User', 'Menu', 'Settings', 'Bell', 'Mail', 'Phone', 'Trash2', 'Package', 'Home', 'MessageSquare', 'Globe', 'X'].map((iconName) => {
+              const IconComp = (LUCIDE_ICONS as any)[iconName]
+              let defaultType = 'custom'
+              if (iconName === 'Search') defaultType = 'search'
+              if (iconName === 'Heart') defaultType = 'wishlist'
+              if (iconName === 'ShoppingBag') defaultType = 'cart'
+              
+              return (
+                <button
+                  key={iconName}
+                  onClick={() => useEditorStore.getState().addUtilityIcon(sectionId, { icon: `lucide:${iconName}`, type: defaultType })}
+                  className="flex items-center justify-center p-2 rounded-lg bg-white border border-gray-100 text-gray-500 hover:bg-blue-50 hover:text-blue-600 transition-all shadow-sm group relative"
+                  title={`Add ${iconName}`}
+                >
+                  {IconComp && <IconComp size={16} />}
+                  <div className="absolute inset-0 bg-blue-500/10 rounded-lg opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                    <Plus size={16} className="text-blue-600 font-bold" />
+                  </div>
+                </button>
+              )
+            })}
+            
+            <button
+               onClick={() => useEditorStore.getState().addUtilityIcon(sectionId, { icon: '✨', type: 'custom' })}
+               className="col-span-3 flex items-center justify-center gap-2 p-2 rounded-lg bg-white border border-gray-100 text-gray-500 hover:bg-blue-50 hover:text-blue-600 transition-all shadow-sm group relative"
+               title="Add Custom Emoji"
+            >
+               <span className="text-[10px] font-bold tracking-wider">✨ EMOJI</span>
+               <div className="absolute inset-0 bg-blue-500/10 rounded-lg opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                  <Plus size={16} className="text-blue-600 font-bold" />
+               </div>
+            </button>
+          </div>
+        </div>
+        
+        {/* Active Selected Icons List */}
+        <div className="space-y-3 mt-4">
+          <label className="text-[9px] font-bold text-gray-400 uppercase tracking-tight block">Selected Icons</label>
+          {(settings?.utility_icons || []).map((icon: any) => {
+            const isLucide = icon.icon?.startsWith('lucide:')
+            const lucideName = isLucide ? icon.icon.split(':')[1] : null
+            const LucideIcon = lucideName ? (LUCIDE_ICONS as any)[lucideName] : null
+
+            return (
+              <div key={icon.id} className="p-3 bg-white rounded-xl border border-gray-200 shadow-sm space-y-3 relative group">
+                <button 
+                  onClick={() => useEditorStore.getState().removeUtilityIcon(sectionId, icon.id)}
+                  className="absolute -top-2 -right-2 w-6 h-6 bg-white border border-gray-200 rounded-full flex items-center justify-center text-red-400 hover:bg-red-50 hover:text-red-500 transition-all shadow-sm opacity-0 group-hover:opacity-100 z-10"
+                  title="Remove icon"
+                >
+                  <Trash2 size={12} />
+                </button>
+
+                <div className="flex gap-3">
+                  <div className="flex-shrink-0 w-12 h-12 bg-gray-50 rounded-lg border border-gray-100 flex items-center justify-center">
+                    {isLucide && LucideIcon ? (
+                      <LucideIcon size={20} className="text-gray-600" />
+                    ) : (
+                      <input
+                        type="text"
+                        value={icon.icon || ''}
+                        onChange={(e) => useEditorStore.getState().updateUtilityIcon(sectionId, icon.id, { icon: e.target.value })}
+                        className="w-full h-full text-center bg-transparent outline-none text-lg"
+                        placeholder="✨"
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex-1 flex flex-col gap-2">
+                    <div className="flex flex-col gap-1">
+                      <label className="text-[8px] font-bold text-gray-400 uppercase tracking-tight">Function</label>
+                      <select 
+                        value={icon.type}
+                        onChange={(e) => useEditorStore.getState().updateUtilityIcon(sectionId, icon.id, { type: e.target.value })}
+                        className="w-full px-2 py-1 text-[10px] bg-gray-50 border border-gray-200 rounded outline-none focus:ring-1 focus:ring-blue-400 transition-all font-bold text-gray-600 cursor-pointer"
+                      >
+                        <option value="search">Search 🔍</option>
+                        <option value="cart">Cart 🛍️</option>
+                        <option value="wishlist">Wishlist ❤️</option>
+                        <option value="custom">Custom Link 🔗</option>
+                      </select>
+                    </div>
+
+                    {icon.type === 'custom' && (
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[8px] font-bold text-gray-400 uppercase tracking-tight">Target URL</label>
+                        <input 
+                          type="text" 
+                          value={icon.href || ''}
+                          onChange={(e) => useEditorStore.getState().updateUtilityIcon(sectionId, icon.id, { href: e.target.value })}
+                          className="w-full px-2 py-1 text-[10px] bg-gray-50 border border-gray-200 rounded outline-none focus:ring-1 focus:ring-blue-400 transition-all font-mono text-gray-500"
+                          placeholder="/account"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+          
+          {(settings?.utility_icons || []).length === 0 && (
+            <div className="py-6 text-center bg-gray-50/50 border border-dashed border-gray-200 rounded-xl">
+              <p className="text-[10px] text-gray-400 font-medium">No icons selected. Click one above to add.</p>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* ─── Sizing Controls ─── */}
       <div className="pt-6 border-t border-gray-100 space-y-4">
         <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider mb-2 flex items-center gap-2">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-gray-500">
-            <rect x="1" y="1" width="10" height="10" rx="2" stroke="currentColor" strokeWidth="1.5"/>
-            <path d="M4 6h4M6 4v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          </svg>
-          Sizing
+            <span className="w-3 h-3 rounded-full bg-orange-400" />
+            Sizing & Height
         </h3>
+
 
         {/* Logo Size */}
         <div className="flex flex-col gap-2">
-          <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Logo Size</label>
-          <div className="grid grid-cols-4 gap-1.5">
-            {['Small', 'Medium', 'Large', 'XL'].map((size) => (
-              <button
-                key={size}
-                onClick={() => handleChange('logoSize', size)}
-                className={`py-2 px-1 text-[10px] font-bold uppercase tracking-wider rounded-lg border transition-all ${
-                  (settings?.logoSize || 'Medium') === size
-                    ? 'bg-primary text-white border-primary shadow-md shadow-primary/20'
-                    : 'bg-white text-gray-500 border-gray-200 hover:border-primary/40 hover:text-primary'
-                }`}
-              >
-                {size}
-              </button>
-            ))}
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-medium text-gray-500 uppercase tracking-wider">Logo Size</label>
+            <div className="flex items-center gap-1">
+              <input 
+                type="number" 
+                value={settings?.logo_size_px ?? 24}
+                onChange={(e) => handleChange('logo_size_px', parseInt(e.target.value) || 0)}
+                className="w-12 text-[10px] font-mono bg-gray-100 px-1.5 py-0.5 rounded text-gray-600 border-none focus:ring-1 focus:ring-primary outline-none text-right appearance-none"
+              />
+              <span className="text-[10px] text-gray-400 font-mono underline decoration-gray-200">px</span>
+            </div>
           </div>
+          <input 
+            type="range" 
+            min="16" 
+            max="200" 
+            value={settings?.logo_size_px ?? 24}
+            onChange={(e) => handleChange('logo_size_px', parseInt(e.target.value))}
+            className="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-primary"
+          />
         </div>
 
         {/* Nav Height */}
@@ -194,7 +355,7 @@ export default function HeaderSettingsForm({ sectionId, settings }: HeaderSettin
           </div>
           <input 
             type="range" 
-            min="0" 
+            min="30" 
             max="200" 
             value={settings?.header_height ?? 64}
             onChange={(e) => handleChange('header_height', parseInt(e.target.value))}
@@ -266,22 +427,6 @@ export default function HeaderSettingsForm({ sectionId, settings }: HeaderSettin
         </div>
       </div>
 
-      {/* ─── Spacing (Padding) ─── */}
-      <div className="pt-6 border-t border-gray-100 space-y-4">
-        <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider mb-2 flex items-center gap-2">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-gray-500">
-            <rect x="0.5" y="0.5" width="11" height="11" rx="2" stroke="currentColor" strokeWidth="1" strokeDasharray="2 1"/>
-            <rect x="3" y="3" width="6" height="6" rx="1" fill="currentColor" fillOpacity="0.15" stroke="currentColor" strokeWidth="0.75"/>
-          </svg>
-          Header Padding
-        </h3>
-
-        <SpacingControl
-          label="Padding"
-          value={settings?.padding || { top: 0, right: 0, bottom: 0, left: 0 }}
-          onChange={(val) => handleChange('padding', val)}
-        />
-      </div>
 
       {/* ─── Navigation Links ─── */}
       <div className="pt-6 border-t border-gray-100 space-y-4 pb-8">

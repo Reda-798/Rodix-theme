@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react'
@@ -11,7 +10,22 @@ import NewsletterSignup from '@/theme/sections/NewsletterSignup'
 import AnnouncementBar from '@/theme/components/shared/AnnouncementBar'
 import Navigation from '@/theme/components/shared/Navigation'
 import Footer from '@/theme/components/shared/Footer'
+import PremiumHeader from '@/theme/sections/RitualsPremium/PremiumHeader'
+import PremiumHero from '@/theme/sections/RitualsPremium/PremiumHero'
+import PremiumCategoryScroller from '@/theme/sections/RitualsPremium/PremiumCategoryScroller'
+import PremiumProductCarousel from '@/theme/sections/RitualsPremium/PremiumProductCarousel'
+import PremiumContentBlock from '@/theme/sections/RitualsPremium/PremiumContentBlock'
+import PremiumFooter from '@/theme/sections/RitualsPremium/PremiumFooter'
+import HindorHeader from '@/theme/sections/HindorPremium/HindorHeader'
+import HindorHero from '@/theme/sections/HindorPremium/HindorHero'
+import HindorBrandStory from '@/theme/sections/HindorPremium/HindorBrandStory'
+import HindorCategoryGrid from '@/theme/sections/HindorPremium/HindorCategoryGrid'
+import HindorBundles from '@/theme/sections/HindorPremium/HindorBundles'
+import HindorProductCarousel from '@/theme/sections/HindorPremium/HindorProductCarousel'
+import HindorNewsletter from '@/theme/sections/HindorPremium/HindorNewsletter'
+import HindorFooter from '@/theme/sections/HindorPremium/HindorFooter'
 import SectionDPad from '@/theme/components/editor/inline/SectionDPad'
+import { useIframeModeStore } from '@/theme/stores/iframeModeStore'
 import type { EditorSection } from '@/theme/stores/useEditorStore'
 
 const mockProducts = [
@@ -31,11 +45,46 @@ const mockCollections = [
   { id: 'c3', handle: 'soins-corps', title: 'Soins Corps', description: 'Rituel beauté de la tête aux pieds', products_count: 15, image: { id: 'ci3', src: 'https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=600&h=800&fit=crop', alt: 'Soins Corps', width: 600, height: 800 } },
 ]
 
+interface EditorSectionWrapperProps {
+  section: EditorSection
+  isActive: boolean
+  isEditorMode: boolean
+  viewMode: 'edit' | 'preview'
+  children: React.ReactNode
+}
+
+const EditorSectionWrapper = ({ section, isActive, isEditorMode, viewMode, children }: EditorSectionWrapperProps) => {
+  const showOutline = isEditorMode && viewMode === 'edit'
+  const activeClass = isActive ? "ring-4 ring-primary/40 ring-inset z-40" : ""
+
+  const handleClick = (e: React.MouseEvent) => {
+    if (!showOutline) return
+    const target = e.target as HTMLElement
+    if (target.closest('[contenteditable]') || target.closest('[data-dpad]')) return
+    e.stopPropagation()
+    window.dispatchEvent(new CustomEvent('section-active', { detail: { sectionId: section.id } }))
+    window.parent.postMessage(
+      { type: 'SECTION_SELECTED_FROM_IFRAME', sectionId: section.id },
+      '*'
+    )
+  }
+
+  return (
+    <div 
+      id={section.id}
+      className={`relative ${activeClass} ${showOutline ? 'hover:outline hover:outline-2 hover:outline-primary/20 hover:outline-offset-[-2px] transition-all cursor-pointer' : ''}`}
+      onClick={handleClick}
+    >
+      {children}
+    </div>
+  )
+}
+
 export default function HomePage() {
   const { pages } = useEditorStore()
   const storeSections = pages['/'] || []
 
-  const [isEditorMode, setIsEditorMode] = useState(false)
+  const { isEditorMode, setIsEditorMode, viewMode, setViewMode } = useIframeModeStore()
   const [liveSections, setLiveSections] = useState<EditorSection[] | null>(null)
   const [liveSelectedSectionId, setLiveSelectedSectionId] = useState<string | null>(null)
 
@@ -46,125 +95,125 @@ export default function HomePage() {
     if (!isEditor) return
 
     const handleMessage = (event: MessageEvent) => {
-      if (event.data?.type === 'SECTIONS_UPDATE' && Array.isArray(event.data.sections)) {
+      if (event.data.type === 'SECTIONS_UPDATE') {
         setLiveSections(event.data.sections)
       }
-      if (event.data?.type === 'SELECTED_SECTION_UPDATE') {
+      if (event.data.type === 'SELECTED_SECTION_UPDATE') {
         setLiveSelectedSectionId(event.data.sectionId)
+      }
+      if (event.data.type === 'VIEW_MODE_UPDATE') {
+        setViewMode(event.data.mode)
       }
     }
 
     window.addEventListener('message', handleMessage)
+    window.parent.postMessage({ type: 'IFRAME_READY' }, '*')
+
     return () => window.removeEventListener('message', handleMessage)
   }, [])
 
-  const homepageSections = liveSections ?? storeSections
+  const sectionsToRender = liveSections || storeSections
 
   return (
-    <>
-      <div className="flex flex-col space-y-0 pb-24">
-        {homepageSections.map((section) => {
-          if (!section.isVisible) return null
-          
-          const isActive = section.id === liveSelectedSectionId
-          const activeClass = isActive ? "ring-4 ring-primary/40 ring-inset z-40" : ""
-
-          switch (section.type) {
-            case 'header':
-              return (
-                <header 
-                  key={section.id} 
-                  id={section.id} 
-                  className={`${activeClass} ${isEditorMode ? 'hover:outline hover:outline-2 hover:outline-primary/20 hover:outline-offset-[-2px] transition-all' : ''}`}
-                  onClick={(e) => {
-                    if (!isEditorMode) return
-                    // Don't override clicks on editable text
-                    const target = e.target as HTMLElement
-                    if (target.closest('[contenteditable]')) return
-                    
-                    window.dispatchEvent(new CustomEvent('section-active', { detail: { sectionId: section.id } }))
-                    window.parent.postMessage(
-                      { type: 'SECTION_SELECTED_FROM_IFRAME', sectionId: section.id },
-                      '*'
-                    )
-                  }}
-                  style={{ cursor: isEditorMode ? 'pointer' : undefined }}
-                >
-                  <AnnouncementBar id={section.id} settings={section.settings} />
-                  <Navigation id={section.id} settings={section.settings} />
-                </header>
-              )
-            case 'hero':
-              return (
-                <div key={section.id} className={activeClass}>
-                  <Hero
-                    id={section.id}
-                    settings={section.settings}
-                    title={section.settings?.title || 'Authentique Naturelle'}
-                    subtitle={section.settings?.subtitle}
-                    backgroundImage={section.settings?.backgroundImage || "https://images.unsplash.com/photo-1619451334792-150fd785ee74?w=1920&h=1080&fit=crop"}
-                    ctaText={section.settings?.buttonText || "Découvrir nos produits"}
-                    ctaLink={section.settings?.buttonLink || "/collections/all"}
-                  />
-                </div>
-              )
-            case 'trust-badges':
-              return (
-                <div key={section.id} className={activeClass}>
-                  <TrustBadges
-                    id={section.id}
-                    settings={section.settings}
-                  />
-                </div>
-              )
-            case 'featured-products':
-              return (
-                <div key={section.id} className={activeClass}>
-                  <FeaturedProducts
-                    id={section.id}
-                    settings={section.settings}
-                    mockProducts={mockProducts}
-                  />
-                </div>
-              )
-            case 'collections':
-              return (
-                <div key={section.id} className={activeClass}>
-                  <CollectionBanner
-                    id={section.id}
-                    settings={section.settings}
-                    collections={mockCollections}
-                  />
-                </div>
-              )
-            case 'newsletter':
-              return (
-                <div key={section.id} className={activeClass}>
-                  <NewsletterSignup
-                    id={section.id}
-                    settings={section.settings}
-                  />
-                </div>
-              )
-            case 'footer':
-              return (
-                <div key={section.id} className={activeClass}>
-                  <Footer
-                    id={section.id}
-                    settings={section.settings}
-                  />
-                </div>
-              )
-            default:
-              return null
-          }
-        })}
-      </div>
-
-      {/* Single global D-Pad — only shown in editor mode, one instance only, self-manages active section */}
-      {isEditorMode && (
-        <SectionDPad />
-      )}
-    </>
+    <main className="min-h-screen bg-white">
+      {sectionsToRender
+        .filter((section) => section.isVisible)
+        .map((section) => (
+          <EditorSectionWrapper 
+            key={section.id} 
+            section={section}
+            isActive={liveSelectedSectionId === section.id}
+            isEditorMode={isEditorMode}
+            viewMode={viewMode}
+          >
+            {(() => {
+              switch (section.type) {
+                case 'header':
+                  return (
+                    <Navigation
+                      id={section.id}
+                      settings={section.settings}
+                    />
+                  )
+                case 'premium-header':
+                  return <PremiumHeader id={section.id} settings={section.settings} />
+                case 'hindor-header':
+                  return <HindorHeader id={section.id} settings={section.settings} />
+                case 'hero':
+                  return (
+                    <Hero
+                      id={section.id}
+                      settings={section.settings}
+                    />
+                  )
+                case 'premium-hero':
+                  return <PremiumHero id={section.id} settings={section.settings} />
+                case 'hindor-hero':
+                  return <HindorHero id={section.id} settings={section.settings} />
+                case 'trust-badges':
+                  return (
+                    <TrustBadges
+                      id={section.id}
+                      settings={section.settings}
+                    />
+                  )
+                case 'featured-products':
+                  return (
+                    <FeaturedProducts
+                      id={section.id}
+                      settings={section.settings}
+                      mockProducts={mockProducts}
+                    />
+                  )
+                case 'collections':
+                  return (
+                    <CollectionBanner
+                      id={section.id}
+                      settings={section.settings}
+                      collections={section.settings?.collections || mockCollections}
+                    />
+                  )
+                case 'premium-categories':
+                  return <PremiumCategoryScroller id={section.id} settings={section.settings} />
+                case 'premium-products':
+                  return <PremiumProductCarousel id={section.id} settings={section.settings} />
+                case 'premium-content-block':
+                  return <PremiumContentBlock id={section.id} settings={section.settings} />
+                case 'hindor-brand-story':
+                  return <HindorBrandStory id={section.id} settings={section.settings} />
+                case 'hindor-categories':
+                  return <HindorCategoryGrid id={section.id} settings={section.settings} />
+                case 'hindor-bundles':
+                  return <HindorBundles id={section.id} settings={section.settings} />
+                case 'hindor-products':
+                  return <HindorProductCarousel id={section.id} settings={section.settings} />
+                case 'newsletter':
+                  return (
+                    <NewsletterSignup
+                      id={section.id}
+                      settings={section.settings}
+                    />
+                  )
+                case 'hindor-newsletter':
+                  return <HindorNewsletter id={section.id} settings={section.settings} />
+                case 'premium-footer':
+                  return <PremiumFooter id={section.id} settings={section.settings} />
+                case 'hindor-footer':
+                  return <HindorFooter id={section.id} settings={section.settings} />
+                case 'footer':
+                  return (
+                    <Footer
+                      id={section.id}
+                      settings={section.settings}
+                    />
+                  )
+                default:
+                  return null
+              }
+            })()}
+          </EditorSectionWrapper>
+        ))}
+      
+    </main>
   )
 }

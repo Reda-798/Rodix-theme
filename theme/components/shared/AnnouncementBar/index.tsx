@@ -1,10 +1,12 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 import themeConfig from '@/theme/theme.config'
 import { useUiStore } from '@/theme/stores/uiStore'
 import EditableText from '@/theme/components/editor/inline/EditableText'
+import { useIframeModeStore } from '@/theme/stores/iframeModeStore'
 
 interface AnnouncementBarProps {
   id?: string
@@ -13,6 +15,7 @@ interface AnnouncementBarProps {
 
 export default function AnnouncementBar({ id = 'header', settings }: AnnouncementBarProps) {
   const { announcementVisible, hideAnnouncement } = useUiStore()
+  const { isEditorMode, viewMode } = useIframeModeStore()
 
   const showAnnouncement = settings?.showAnnouncement ?? themeConfig.header.show_announcement
   if (!showAnnouncement) return null
@@ -20,6 +23,7 @@ export default function AnnouncementBar({ id = 'header', settings }: Announcemen
   // Dynamic colors from settings
   const bgColor = settings?.announcementBg || themeConfig.header.announcement_bg
   const textColor = settings?.announcementTextColor || '#ffffff'
+
 
   return (
     <AnimatePresence>
@@ -33,7 +37,15 @@ export default function AnnouncementBar({ id = 'header', settings }: Announcemen
             hidden: { height: 0, opacity: 0 }
           }}
           style={{ backgroundColor: bgColor }}
-          className="relative flex items-center justify-center py-2 px-4"
+          className={`relative flex items-center justify-center py-2 px-4 ${(isEditorMode && viewMode === 'edit') ? 'cursor-pointer' : ''}`}
+          onClick={(e) => {
+            if (isEditorMode && viewMode === 'edit') {
+              const target = e.target as HTMLElement
+              if (target.closest('[contenteditable]')) return
+              e.stopPropagation()
+              window.dispatchEvent(new CustomEvent('section-active', { detail: { sectionId: id, settingKey: 'announcement_bg' } }))
+            }
+          }}
         >
           <EditableText 
             as="p" 

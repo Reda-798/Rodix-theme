@@ -5,7 +5,7 @@ import PreviewFrame from '@/theme/components/editor/PreviewFrame'
 import { useEditorStore } from '@/theme/stores/useEditorStore'
 
 export default function BuilderPage() {
-  const { currentPage, pages, selectedSectionId, setSelectedSectionId, setActiveTab, setFocusedFieldKey, updateSectionSettings } = useEditorStore()
+  const { currentPage, pages, selectedSectionId, setSelectedSectionId, setActiveTab, setFocusedFieldKey, updateSectionSettings, viewMode, activeDevice } = useEditorStore()
   const iframeRef = useRef<HTMLIFrameElement>(null)
 
   useEffect(() => {
@@ -61,9 +61,16 @@ export default function BuilderPage() {
       }
 
       if (event.data.type === 'UPDATE_HEIGHT') {
-        const { sectionId, delta } = event.data
+        const { sectionId, fieldKey, delta } = event.data
         if (sectionId) {
-          useEditorStore.getState().incrementSectionHeight(sectionId, delta)
+          useEditorStore.getState().incrementSectionHeight(sectionId, delta, fieldKey)
+        }
+      }
+
+      if (event.data.type === 'SET_HEIGHT') {
+        const { sectionId, fieldKey, value } = event.data
+        if (sectionId && typeof value === 'number') {
+          useEditorStore.getState().setSectionHeight(sectionId, value, fieldKey)
         }
       }
 
@@ -81,10 +88,62 @@ export default function BuilderPage() {
         }
       }
 
+      if (event.data.type === 'ADD_UTILITY_ICON') {
+        const { sectionId } = event.data
+        if (sectionId) {
+          useEditorStore.getState().addUtilityIcon(sectionId)
+        }
+      }
+
+      if (event.data.type === 'REMOVE_UTILITY_ICON') {
+        const { sectionId, id } = event.data
+        if (sectionId && id) {
+          useEditorStore.getState().removeUtilityIcon(sectionId, id)
+        }
+      }
+
       if (event.data.type === 'INCREMENT_FIELD_OFFSET') {
         const { sectionId, fieldKey, direction, delta } = event.data
         if (sectionId && fieldKey && direction) {
           useEditorStore.getState().incrementFieldOffset(sectionId, fieldKey, direction, delta)
+        }
+      }
+
+      if (event.data.type === 'SET_FIELD_OFFSET') {
+        const { sectionId, fieldKey, x, y } = event.data
+        if (sectionId && fieldKey) {
+          useEditorStore.getState().updateSectionSettings(sectionId, {
+            [`${fieldKey}_offset_x`]: x,
+            [`${fieldKey}_offset_y`]: y
+          })
+        }
+      }
+
+      if (event.data.type === 'UPDATE_NAV_LINK') {
+        const { sectionId, id, fields } = event.data
+        if (sectionId && id && fields) {
+          useEditorStore.getState().updateNavLink(sectionId, id, fields)
+        }
+      }
+
+      if (event.data.type === 'UPDATE_UTILITY_ICON') {
+        const { sectionId, id, fields } = event.data
+        if (sectionId && id && fields) {
+          useEditorStore.getState().updateUtilityIcon(sectionId, id, fields)
+        }
+      }
+
+      if (event.data.type === 'UPDATE_CUSTOM_FIELD_LAYOUT') {
+        const { sectionId, fieldId, updates } = event.data
+        if (sectionId && fieldId && updates) {
+          useEditorStore.getState().updateCustomField(sectionId, fieldId, updates)
+        }
+      }
+
+      if (event.data.type === 'ADD_CUSTOM_FIELD') {
+        const { sectionId } = event.data
+        if (sectionId) {
+          useEditorStore.getState().addCustomField(sectionId, 'center')
         }
       }
     }
@@ -111,7 +170,7 @@ export default function BuilderPage() {
           { type: 'SECTIONS_UPDATE', sections },
           '*'
         )
-      } catch {}
+      } catch { }
     }
 
     // Send immediately and also after iframe load (in case it just mounted)
@@ -128,15 +187,35 @@ export default function BuilderPage() {
     )
   }, [selectedSectionId])
 
+  // Broadcast view mode (Edit/Preview)
+  useEffect(() => {
+    iframeRef.current?.contentWindow?.postMessage(
+      { type: 'VIEW_MODE_UPDATE', mode: viewMode },
+      '*'
+    )
+  }, [viewMode])
+
+  // Broadcast device mode (Desktop/Mobile)
+  useEffect(() => {
+    const activeDevice = useEditorStore.getState().activeDevice
+    iframeRef.current?.contentWindow?.postMessage(
+      { type: 'DEVICE_MODE_UPDATE', device: activeDevice },
+      '*'
+    )
+  }, [useEditorStore.getState().activeDevice])
+
+  const safePage = (currentPage && !currentPage.startsWith('/builder')) ? currentPage : '/'
+
   return (
     <PreviewFrame>
       <iframe
         ref={iframeRef}
-        key={currentPage}
-        src={`http://localhost:3001${currentPage}${currentPage.includes('?') ? '&' : '?'}editor=true`}
+        key={safePage}
+        src={`${safePage}${safePage.includes('?') ? '&' : '?'}editor=true`}
         className="w-full h-full border-0 rounded-none bg-white"
         title="Storefront Preview"
       />
     </PreviewFrame>
   )
 }
+

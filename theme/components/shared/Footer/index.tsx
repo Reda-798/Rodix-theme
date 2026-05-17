@@ -2,6 +2,7 @@ import themeConfig from '@/theme/theme.config'
 import Link from 'next/link'
 import NewsletterInline from './NewsletterInline'
 import EditableText from '@/theme/components/editor/inline/EditableText'
+import CustomFieldsRenderer from '@/theme/components/editor/inline/CustomFieldsRenderer'
 
 interface FooterProps {
   id?: string;
@@ -20,7 +21,7 @@ export default function Footer({ id = 'footer', settings }: FooterProps) {
   const copyright = settings?.copyright || '© 2025 RODIX. Tous droits réservés.'
 
   return (
-    <footer className="bg-[var(--color-surface)] py-16">
+    <footer className="relative bg-[var(--color-surface)] py-16">
       <div className="container-theme">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
           
@@ -124,6 +125,9 @@ export default function Footer({ id = 'footer', settings }: FooterProps) {
           )}
         </div>
       </div>
+
+      {/* Universal Custom Fields */}
+      <CustomFieldsRenderer sectionId={id} fields={settings?.custom_fields} />
     </footer>
   )
 }

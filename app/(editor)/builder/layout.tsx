@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Monitor, Smartphone, ChevronLeft, Save, Globe } from 'lucide-react'
+import { Monitor, Smartphone, ChevronLeft, Save, Globe, Eye, Pencil } from 'lucide-react'
 import { useEditorStore } from '@/theme/stores/useEditorStore'
 import { cn } from '@/lib/utils'
 import ThemeSettingsSidebar from '@/theme/components/editor/ThemeSettingsSidebar'
@@ -18,7 +18,9 @@ export default function BuilderLayout({ children }: { children: React.ReactNode 
     setActiveTab, 
     selectedSectionId,
     pages,
-    currentPage
+    currentPage,
+    viewMode,
+    setViewMode
   } = useEditorStore()
 
   const selectedSection = (pages[currentPage] || []).find(s => s.id === selectedSectionId)
@@ -50,28 +52,41 @@ export default function BuilderLayout({ children }: { children: React.ReactNode 
           <div className="h-6 w-px bg-gray-200" />
           <h1 className="font-heading font-medium text-gray-900 group">RODIX <span className="text-gray-400 font-sans font-normal text-sm ml-2 group-hover:text-primary transition-colors">Editor</span></h1>
         </div>
+        {/* Center Controls: Device & View Modes */}
+        <div className="flex items-center gap-4">
+          {/* Device Toggles */}
+          <div className="flex items-center bg-gray-100 p-1 rounded-lg">
+            <button 
+              onClick={() => setActiveDevice('desktop')}
+              className={cn(
+                "p-1.5 rounded-md transition-all duration-200",
+                activeDevice === 'desktop' ? "bg-white shadow-sm text-primary" : "text-gray-500 hover:text-gray-700 font-medium"
+              )}
+              title="Desktop view"
+            >
+              <Monitor size={18} />
+            </button>
+            <button 
+              onClick={() => setActiveDevice('mobile')}
+              className={cn(
+                "p-1.5 rounded-md transition-all duration-200",
+                activeDevice === 'mobile' ? "bg-white shadow-sm text-primary" : "text-gray-500 hover:text-gray-700 font-medium"
+              )}
+              title="Mobile view"
+            >
+              <Smartphone size={18} />
+            </button>
+          </div>
 
-        {/* Device Toggles */}
-        <div className="flex items-center bg-gray-100 p-1 rounded-lg">
+          <div className="h-6 w-px bg-gray-200" />
+
+          {/* Live Preview Button */}
           <button 
-            onClick={() => setActiveDevice('desktop')}
-            className={cn(
-              "p-1.5 rounded-md transition-all duration-200",
-              activeDevice === 'desktop' ? "bg-white shadow-sm text-primary" : "text-gray-500 hover:text-gray-700 font-medium"
-            )}
-            title="Desktop view"
+            onClick={() => window.open(`${currentPage}${currentPage.includes('?') ? '&' : '?'}preview=true`, '_blank')}
+            className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-gray-200 transition-all active:scale-95"
           >
-            <Monitor size={18} />
-          </button>
-          <button 
-            onClick={() => setActiveDevice('mobile')}
-            className={cn(
-              "p-1.5 rounded-md transition-all duration-200",
-              activeDevice === 'mobile' ? "bg-white shadow-sm text-primary" : "text-gray-500 hover:text-gray-700 font-medium"
-            )}
-            title="Mobile view"
-          >
-            <Smartphone size={18} />
+            <Eye size={14} className="text-primary" />
+            <span>Live Preview</span>
           </button>
         </div>
 

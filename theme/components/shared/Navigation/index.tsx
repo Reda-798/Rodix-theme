@@ -2,13 +2,59 @@
 
 import { useState, useEffect } from 'react'
 import { motion, useScroll, AnimatePresence } from 'framer-motion'
-import { ShoppingBag, Search, Heart, Menu, X } from 'lucide-react'
+import { 
+  ShoppingBag, 
+  Search, 
+  Heart, 
+  Menu, 
+  X, 
+  User, 
+  Settings, 
+  Bell, 
+  Mail, 
+  Phone,
+  Trash2,
+  Package,
+  Home,
+  MessageSquare,
+  Globe
+} from 'lucide-react'
 import Link from 'next/link'
 import { useCartStore } from '@/theme/stores/cartStore'
 import { useWishlistStore } from '@/theme/stores/wishlistStore'
 import { useUiStore } from '@/theme/stores/uiStore'
 import themeConfig from '@/theme/theme.config'
 import EditableText from '@/theme/components/editor/inline/EditableText'
+import CustomFieldsRenderer from '@/theme/components/editor/inline/CustomFieldsRenderer'
+import { useIframeModeStore } from '@/theme/stores/iframeModeStore'
+
+// Map of names to Lucide icons for professional rendering
+const LUCIDE_ICONS: Record<string, any> = {
+  'Search': Search,
+  'Heart': Heart,
+  'ShoppingBag': ShoppingBag,
+  'User': User,
+  'Menu': Menu,
+  'Settings': Settings,
+  'Bell': Bell,
+  'Mail': Mail,
+  'Phone': Phone,
+  'Trash2': Trash2,
+  'Package': Package,
+  'Home': Home,
+  'MessageSquare': MessageSquare,
+  'Globe': Globe,
+  'X': X
+}
+
+const IconRenderer = ({ icon, className, style }: { icon: string, className?: string, style?: any }) => {
+  if (icon?.startsWith('lucide:')) {
+    const name = icon.split(':')[1]
+    const LucideIcon = LUCIDE_ICONS[name]
+    if (LucideIcon) return <LucideIcon className={className} style={style} />
+  }
+  return <span className={className} style={style}>{icon || '✨'}</span>
+}
 
 interface NavigationProps {
   id?: string
@@ -38,7 +84,7 @@ const NAV_FONT_SIZES: Record<string, string> = {
 export default function Navigation({ id = 'header', settings }: NavigationProps) {
   const { scrollY } = useScroll()
   const [isScrolled, setIsScrolled] = useState(false)
-  const [isEditorMode, setIsEditorMode] = useState(false)
+  const { isEditorMode, viewMode } = useIframeModeStore()
 
   const cart = useCartStore((state) => state.cart)
   const items_count = cart?.items?.reduce((sum, item) => sum + item.quantity, 0) || 0
@@ -53,12 +99,6 @@ export default function Navigation({ id = 'header', settings }: NavigationProps)
     })
   }, [scrollY])
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const isEditor = new URLSearchParams(window.location.search).get('editor') === 'true'
-      setIsEditorMode(isEditor)
-    }
-  }, [])
 
   const transparent_on_hero = settings?.transparentOnHero ?? themeConfig.header.transparent_on_hero
 
@@ -80,18 +120,25 @@ export default function Navigation({ id = 'header', settings }: NavigationProps)
     : 'none'
 
   // Dynamic sizing
-  const logoSize = LOGO_SIZES[settings?.logoSize || 'Medium'] || '1.5rem'
+  const presetLogoSize = LOGO_SIZES[settings?.logoSize || 'Medium'] || '1.5rem'
+  const explicitLogoSize = settings?.logo_size_px ? `${settings.logo_size_px}px` : presetLogoSize
+  const logoSize = explicitLogoSize
   const navHeight = settings?.header_height ? `${settings.header_height}px` : (NAV_HEIGHTS[settings?.navHeight || 'Default'] || '4rem')
   const navFontSize = NAV_FONT_SIZES[settings?.navFontSize || 'Medium'] || '0.875rem'
 
-  // Padding from settings
-  const padding = settings?.padding || { top: 0, right: 0, bottom: 0, left: 0 }
+  // We explicitly ignore vertical padding to respect the strict header height control
+  const padding = { 
+    top: 0, 
+    right: settings?.padding?.right || 0, 
+    bottom: 0, 
+    left: settings?.padding?.left || 0 
+  }
 
   const isSticky = settings?.sticky ?? true
 
   // Handle click on the header area to activate D-Pad
   const handleHeaderClick = (e: React.MouseEvent) => {
-    if (!isEditorMode) return
+    if (!isEditorMode || viewMode !== 'edit') return
     // Don't override editable text clicks
     const target = e.target as HTMLElement
     if (target.closest('[contenteditable]')) return
@@ -114,7 +161,7 @@ export default function Navigation({ id = 'header', settings }: NavigationProps)
   return (
     <>
       <motion.header
-        className={`${isSticky ? "sticky top-0 w-full z-50" : "relative w-full z-50"} ${isEditorMode ? 'cursor-pointer' : ''}`}
+        className={`${isSticky ? "sticky top-0 w-full z-50" : "relative w-full z-50"} ${(isEditorMode && viewMode === 'edit') ? 'cursor-pointer' : ''}`}
         initial={{ backgroundColor: transparent_on_hero ? 'transparent' : (headerBgColor || 'var(--color-background)'), boxShadow: 'none' }}
         animate={{ backgroundColor, boxShadow }}
         transition={{ duration: 0.3 }}
@@ -140,7 +187,7 @@ export default function Navigation({ id = 'header', settings }: NavigationProps)
                   transition: 'transform 0.1s ease-out'
                 }}
               >
-                {isEditorMode ? (
+                {isEditorMode && viewMode === 'edit' ? (
                   <EditableText
                     as="span"
                     sectionId={id}
@@ -181,16 +228,23 @@ export default function Navigation({ id = 'header', settings }: NavigationProps)
 
           {/* Center: Logo */}
           <div 
-            className="absolute left-1/2 md:static"
+            className="absolute left-1/2"
             style={{
               transform: `translateX(-50%) translate(${settings?.logo_text_offset_x || 0}px, ${settings?.logo_text_offset_y || 0}px)`,
               transition: 'transform 0.1s ease-out',
               willChange: 'transform'
             } as React.CSSProperties}
           >
-            {/* Note: md:static will remove the absolute positioning on desktop, so translateX(-50%) will have no effect on desktop, which is what we want. */}
             {settings?.logo_type === 'image' ? (
-              <div onClick={handleHeaderClick} className="cursor-pointer">
+              <div 
+                onClick={(e) => {
+                  if (isEditorMode && viewMode === 'edit') {
+                    e.stopPropagation()
+                    window.dispatchEvent(new CustomEvent('section-active', { detail: { sectionId: id, settingKey: 'logo_text' } }))
+                  }
+                }} 
+                className="cursor-pointer inline-block"
+              >
                 {settings?.logo_image ? (
                   <img 
                     src={settings.logo_image} 
@@ -204,7 +258,7 @@ export default function Navigation({ id = 'header', settings }: NavigationProps)
                 )}
               </div>
             ) : (
-              isEditorMode ? (
+              isEditorMode && viewMode === 'edit' ? (
                 // In editor: direct EditableText, no Link (prevents navigation)
                 <EditableText
                   as="span"
@@ -232,27 +286,101 @@ export default function Navigation({ id = 'header', settings }: NavigationProps)
             )}
           </div>
 
-          {/* Right: Icons */}
+          {/* Right: Dynamic Utility Icons Library */}
           <div className="flex items-center gap-3 md:gap-5">
-            <button onClick={openSearch} aria-label="Search" style={{ color: icColor }}>
-              <Search className="w-5 h-5 md:w-6 md:h-6" />
-            </button>
-            <Link href="/wishlist" aria-label="Wishlist" className="relative" style={{ color: icColor }}>
-              <Heart className="w-5 h-5 md:w-6 md:h-6" />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-[var(--color-primary)] text-[var(--color-surface)] text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
-                  {wishlistCount}
-                </span>
-              )}
-            </Link>
-            <button onClick={openCart} aria-label="Cart" className="relative" style={{ color: icColor }}>
-              <ShoppingBag className="w-5 h-5 md:w-6 md:h-6" />
-              {items_count > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-[var(--color-primary)] text-[var(--color-surface)] text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
-                  {items_count}
-                </span>
-              )}
-            </button>
+            {(settings?.utility_icons || []).map((icon: any) => {
+              const handleAction = (e: React.MouseEvent) => {
+                if (isEditorMode && viewMode === 'edit') {
+                  // Activate D-Pad if not clicking an editable text directly
+                  const target = e.target as HTMLElement
+                  if (target.closest('[contenteditable]')) return
+                  e.stopPropagation()
+                  window.dispatchEvent(new CustomEvent('section-active', { 
+                    detail: { sectionId: id, settingKey: `utility_icon::${icon.id}` } 
+                  }))
+                  return
+                }
+
+                if (icon.type === 'search') openSearch()
+                else if (icon.type === 'cart') openCart()
+              }
+
+              const content = (
+                <div 
+                  className="relative flex items-center justify-center group"
+                  style={{
+                    transform: `translate(${icon.offset_x || 0}px, ${icon.offset_y || 0}px)`,
+                    transition: 'transform 0.1s ease-out'
+                  }}
+                >
+                  {(isEditorMode && viewMode === 'edit') ? (
+                    <div className="flex items-center justify-center">
+                      <IconRenderer 
+                        icon={icon.icon} 
+                        className="w-5 h-5 md:w-6 md:h-6 font-bold" 
+                      />
+                      {/* Hidden EditableText to allow manual string editing if needed, but primarily we will use the picker */}
+                      <div className="sr-only">
+                        <EditableText
+                          as="span"
+                          sectionId={id}
+                          settingKey={`utility_icon::${icon.id}`}
+                          initialValue={icon.icon}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <IconRenderer 
+                      icon={icon.icon} 
+                      className="w-5 h-5 md:w-6 md:h-6" 
+                    />
+                  )}
+
+                  {/* Badge for cart */}
+                  {icon.type === 'cart' && items_count > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 bg-primary text-white text-[9px] w-3.5 h-3.5 rounded-full flex items-center justify-center shadow-sm font-black animate-in fade-in zoom-in duration-300">
+                      {items_count}
+                    </span>
+                  )}
+                  {/* Badge for wishlist */}
+                  {icon.type === 'wishlist' && wishlistCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 bg-primary text-white text-[9px] w-3.5 h-3.5 rounded-full flex items-center justify-center shadow-sm font-black">
+                      {wishlistCount}
+                    </span>
+                  )}
+                </div>
+              )
+
+              if (isEditorMode && viewMode === 'edit') {
+                return (
+                  <button key={icon.id} onClick={handleAction} style={{ color: icColor }} className="hover:scale-110 transition-transform">
+                    {content}
+                  </button>
+                )
+              }
+
+              if (icon.type === 'wishlist') {
+                return (
+                  <Link key={icon.id} href="/wishlist" style={{ color: icColor }} className="hover:scale-110 transition-transform">
+                    {content}
+                  </Link>
+                )
+              }
+
+              if (icon.type === 'custom' && icon.href) {
+                return (
+                  <Link key={icon.id} href={icon.href} style={{ color: icColor }} className="hover:scale-110 transition-transform">
+                    {content}
+                  </Link>
+                )
+              }
+
+              return (
+                <button key={icon.id} onClick={handleAction} style={{ color: icColor }} className="hover:scale-110 transition-transform">
+                  {content}
+                </button>
+              )
+            })}
           </div>
         </nav>
       </motion.header>
@@ -285,6 +413,9 @@ export default function Navigation({ id = 'header', settings }: NavigationProps)
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Universal Custom Fields */}
+      <CustomFieldsRenderer sectionId={id} fields={settings?.custom_fields} />
     </>
   )
 }

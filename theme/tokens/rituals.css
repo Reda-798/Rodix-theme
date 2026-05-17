@@ -1,0 +1,38 @@
+/* Rituals Theme Design Tokens */
+:root {
+  --rituals-black: #1a1919;
+  --rituals-white: #ffffff;
+  --rituals-off-white: #f8f8f8;
+  --rituals-gold: #c5a36c;
+  --rituals-gray-light: #e5e5e5;
+  
+  --rituals-font-serif: "Playfair Display", serif;
+  --rituals-font-sans: "Inter", sans-serif;
+}
+
+.rituals-container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+.rituals-serif {
+  font-family: var(--rituals-font-serif);
+}
+
+.rituals-sans {
+  font-family: var(--rituals-font-sans);
+}
+
+.rituals-section-padding {
+  padding-top: 5rem;
+  padding-bottom: 5rem;
+}
+
+@media (min-width: 1024px) {
+  .rituals-section-padding {
+    padding-top: 8rem;
+    padding-bottom: 8rem;
+  }
+}

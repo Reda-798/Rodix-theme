@@ -8,17 +8,26 @@ import TrustBadgesSettingsForm from './forms/TrustBadgesSettingsForm'
 import CollectionsSettingsForm from './forms/CollectionsSettingsForm'
 import NewsletterSettingsForm from './forms/NewsletterSettingsForm'
 import FooterSettingsForm from './forms/FooterSettingsForm'
+import BrandStorySettingsForm from './forms/BrandStorySettingsForm'
+import BundlesSettingsForm from './forms/BundlesSettingsForm'
 import { Info } from 'lucide-react'
 
 const REGISTRY: Record<string, React.ComponentType<any>> = {
   'hero': HeroSettingsForm,
+  'hindor-hero': HeroSettingsForm,
+  'hindor-brand-story': BrandStorySettingsForm,
+  'hindor-bundles': BundlesSettingsForm,
   'featured-products': FeaturedProductsSettingsForm,
   'FeaturedProducts': FeaturedProductsSettingsForm,
+  'hindor-products': FeaturedProductsSettingsForm,
   'header': HeaderSettingsForm,
+  'hindor-header': HeaderSettingsForm,
   'trust-badges': TrustBadgesSettingsForm,
   'collections': CollectionsSettingsForm,
   'newsletter': NewsletterSettingsForm,
+  'hindor-newsletter': NewsletterSettingsForm,
   'footer': FooterSettingsForm,
+  'hindor-footer': FooterSettingsForm,
 }
 
 interface SectionSettingsRegistryProps {
