@@ -4,6 +4,8 @@ import React from 'react'
 import { motion } from 'framer-motion'
 import EditableText from '@/theme/components/editor/inline/EditableText'
 import CustomFieldsRenderer from '@/theme/components/editor/inline/CustomFieldsRenderer'
+import { useEditorStore } from '@/theme/stores/useEditorStore'
+import { getResponsiveSetting } from '@/lib/utils'
 
 interface HindorHeroProps {
   id?: string
@@ -11,7 +13,7 @@ interface HindorHeroProps {
 }
 
 export default function HindorHero({ id = 'hero', settings }: HindorHeroProps) {
-  // padding is read directly from settings now
+  const { activeDevice } = useEditorStore()
   
   const dType = settings?.desktopMediaType || 'image'
   const dUrl = settings?.desktopMediaUrl || "https://images.unsplash.com/photo-1612817288484-6f916006741a?q=80&w=2070&auto=format&fit=crop"
@@ -55,38 +57,38 @@ export default function HindorHero({ id = 'hero', settings }: HindorHeroProps) {
 
       {/* Content */}
       <div className="relative z-10 text-center w-full h-full max-w-4xl mx-auto">
-        <div style={{ position: 'absolute', top: '45%', left: '50%', transform: `translate(calc(-50% + ${settings?.title_offset_x || 0}px), calc(-50% + ${settings?.title_offset_y || 0}px))` }} className="w-full">
+        <div style={{ position: 'absolute', top: '45%', left: '50%', transform: `translate(calc(-50% + ${getResponsiveSetting(settings, 'title_offset_x', activeDevice) || 0}px), calc(-50% + ${getResponsiveSetting(settings, 'title_offset_y', activeDevice) || 0}px))` }} className="w-full">
           <EditableText
             as="h2"
             sectionId={id}
             settingKey="title"
-            initialValue={settings?.title || "Premium Heading Here"}
+            initialValue={getResponsiveSetting(settings, 'title', activeDevice) || "Premium Heading Here"}
             className="text-4xl md:text-6xl lg:text-7xl font-serif text-white tracking-[0.05em] leading-tight"
             style={{ 
-              color: settings?.titleColor || '#ffffff',
-              fontSize: settings?.title_font_size ? `${settings.title_font_size}px` : undefined,
-              fontWeight: settings?.title_weight || 'bold',
-              fontStyle: settings?.title_style || 'normal',
-              textDecoration: settings?.title_decoration || 'none',
-              textAlign: settings?.title_align || 'center'
+              color: getResponsiveSetting(settings, 'titleColor', activeDevice) || '#ffffff',
+              fontSize: getResponsiveSetting(settings, 'title_font_size', activeDevice) ? `${getResponsiveSetting(settings, 'title_font_size', activeDevice)}px` : undefined,
+              fontWeight: getResponsiveSetting(settings, 'title_weight', activeDevice) || 'bold',
+              fontStyle: getResponsiveSetting(settings, 'title_style', activeDevice) || 'normal',
+              textDecoration: getResponsiveSetting(settings, 'title_decoration', activeDevice) || 'none',
+              textAlign: getResponsiveSetting(settings, 'title_align', activeDevice) || 'center'
             }}
           />
         </div>
-        <div style={{ position: 'absolute', top: '65%', left: '50%', transform: `translate(calc(-50% + ${settings?.buttonText_offset_x || 0}px), calc(-50% + ${settings?.buttonText_offset_y || 0}px))` }}>
+        <div style={{ position: 'absolute', top: '65%', left: '50%', transform: `translate(calc(-50% + ${getResponsiveSetting(settings, 'buttonText_offset_x', activeDevice) || 0}px), calc(-50% + ${getResponsiveSetting(settings, 'buttonText_offset_y', activeDevice) || 0}px))` }}>
           <EditableText
             as="button"
             sectionId={id}
             settingKey="buttonText"
-            initialValue={settings?.buttonText || "CTA Button Label"}
+            initialValue={getResponsiveSetting(settings, 'buttonText', activeDevice) || "CTA Button Label"}
             className="bg-[#D4AF37] text-[#003322] px-12 py-4 text-[12px] uppercase tracking-[0.3em] hover:bg-white transition-all duration-300"
             style={{ 
-              backgroundColor: settings?.buttonColor || '#D4AF37',
-              color: settings?.buttonTextColor || '#003322',
-              fontSize: settings?.buttonText_font_size ? `${settings.buttonText_font_size}px` : undefined,
-              fontWeight: settings?.buttonText_weight || 'bold',
-              fontStyle: settings?.buttonText_style || 'normal',
-              textDecoration: settings?.buttonText_decoration || 'none',
-              textAlign: settings?.buttonText_align || 'center'
+              backgroundColor: getResponsiveSetting(settings, 'buttonColor', activeDevice) || '#D4AF37',
+              color: getResponsiveSetting(settings, 'buttonTextColor', activeDevice) || '#003322',
+              fontSize: getResponsiveSetting(settings, 'buttonText_font_size', activeDevice) ? `${getResponsiveSetting(settings, 'buttonText_font_size', activeDevice)}px` : undefined,
+              fontWeight: getResponsiveSetting(settings, 'buttonText_weight', activeDevice) || 'bold',
+              fontStyle: getResponsiveSetting(settings, 'buttonText_style', activeDevice) || 'normal',
+              textDecoration: getResponsiveSetting(settings, 'buttonText_decoration', activeDevice) || 'none',
+              textAlign: getResponsiveSetting(settings, 'buttonText_align', activeDevice) || 'center'
             }}
           />
         </div>

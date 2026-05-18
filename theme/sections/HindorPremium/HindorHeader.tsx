@@ -36,15 +36,15 @@ export default function HindorHeader({ id = 'header', settings }: HindorHeaderPr
       style={{ 
         backgroundColor: isScrolled ? undefined : settings?.headerBgColor,
         '--header-height-desktop': `${settings?.header_height ?? 64}px`,
-        '--header-height-mobile': `${settings?.header_height_mobile ?? 64}px`,
+        '--header-height-mobile': `${settings?.header_height_mobile ?? settings?.header_height ?? 64}px`,
         '--padding-top-desktop': `${settings?.padding_top ?? 0}px`,
-        '--padding-top-mobile': `${settings?.padding_top_mobile ?? 0}px`,
+        '--padding-top-mobile': `${settings?.padding_top_mobile ?? settings?.padding_top ?? 0}px`,
         '--padding-bottom-desktop': `${settings?.padding_bottom ?? 0}px`,
-        '--padding-bottom-mobile': `${settings?.padding_bottom_mobile ?? 0}px`,
+        '--padding-bottom-mobile': `${settings?.padding_bottom_mobile ?? settings?.padding_bottom ?? 0}px`,
         '--padding-left-desktop': `${settings?.padding_left ?? 0}px`,
-        '--padding-left-mobile': `${settings?.padding_left_mobile ?? 0}px`,
+        '--padding-left-mobile': `${settings?.padding_left_mobile ?? settings?.padding_left ?? 0}px`,
         '--padding-right-desktop': `${settings?.padding_right ?? 0}px`,
-        '--padding-right-mobile': `${settings?.padding_right_mobile ?? 0}px`
+        '--padding-right-mobile': `${settings?.padding_right_mobile ?? settings?.padding_right ?? 0}px`
       } as React.CSSProperties}
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
@@ -106,7 +106,7 @@ export default function HindorHeader({ id = 'header', settings }: HindorHeaderPr
         <div 
           className="flex-shrink-0"
           style={{
-            transform: `translate(${settings?.logo_text_offset_x || 0}px, ${settings?.logo_text_offset_y || 0}px)`,
+            transform: `translate(${getResponsiveSetting(settings, 'logo_text_offset_x', activeDevice) || 0}px, ${getResponsiveSetting(settings, 'logo_text_offset_y', activeDevice) || 0}px)`,
           }}
         >
           <EditableText
@@ -115,14 +115,14 @@ export default function HindorHeader({ id = 'header', settings }: HindorHeaderPr
             settingKey="logo_text"
             className="text-2xl lg:text-3xl font-serif text-white tracking-[0.2em]"
             style={{ 
-              color: isScrolled ? undefined : settings?.logoColor,
-              fontSize: settings?.logo_size_px ? `${settings.logo_size_px}px` : undefined,
-              fontWeight: settings?.logo_text_weight || 'bold',
-              fontStyle: settings?.logo_text_style || 'normal',
-              textDecoration: settings?.logo_text_decoration || 'none',
-              textAlign: settings?.logo_text_align || 'left'
+              color: isScrolled ? undefined : getResponsiveSetting(settings, 'logoColor', activeDevice),
+              fontSize: getResponsiveSetting(settings, 'logo_size_px', activeDevice) ? `${getResponsiveSetting(settings, 'logo_size_px', activeDevice)}px` : undefined,
+              fontWeight: getResponsiveSetting(settings, 'logo_text_weight', activeDevice) || 'bold',
+              fontStyle: getResponsiveSetting(settings, 'logo_text_style', activeDevice) || 'normal',
+              textDecoration: getResponsiveSetting(settings, 'logo_text_decoration', activeDevice) || 'none',
+              textAlign: getResponsiveSetting(settings, 'logo_text_align', activeDevice) || 'left'
             }}
-            initialValue={settings?.logo_text || "HINDOR"}
+            initialValue={getResponsiveSetting(settings, 'logo_text', activeDevice) || "HINDOR"}
           />
         </div>
 

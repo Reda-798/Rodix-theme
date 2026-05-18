@@ -20,16 +20,24 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
   const { colors, layout } = useThemeStore();
   
   useEffect(() => {
-    // Hydrate Published Theme from LocalStorage
-    const savedTheme = localStorage.getItem('rodix-published-theme');
-    if (savedTheme) {
-      try {
-        const { pages } = JSON.parse(savedTheme);
-        if (pages) {
-          useEditorStore.setState({ pages });
+    // Check if we are in editor mode (either in parent or iframe)
+    const isEditor = typeof window !== 'undefined' && 
+      (window.location.pathname.startsWith('/builder') || 
+       new URLSearchParams(window.location.search).get('editor') === 'true');
+    
+    // Only hydrate Published Theme from LocalStorage if NOT in editor mode
+    // In editor mode, useEditorStore handles its own persistence (drafts)
+    if (!isEditor) {
+      const savedTheme = localStorage.getItem('rodix-published-theme');
+      if (savedTheme) {
+        try {
+          const { pages } = JSON.parse(savedTheme);
+          if (pages) {
+            useEditorStore.setState({ pages });
+          }
+        } catch (e) {
+          console.error('Failed to parse published theme:', e);
         }
-      } catch (e) {
-        console.error('Failed to parse published theme:', e);
       }
     }
   }, []);

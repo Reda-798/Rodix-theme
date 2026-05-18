@@ -81,10 +81,10 @@ const EditorSectionWrapper = ({ section, isActive, isEditorMode, viewMode, child
 }
 
 export default function HomePage() {
-  const { pages } = useEditorStore()
+  const { pages, setActiveDevice: setStoreActiveDevice } = useEditorStore()
   const storeSections = pages['/'] || []
 
-  const { isEditorMode, setIsEditorMode, viewMode, setViewMode } = useIframeModeStore()
+  const { isEditorMode, setIsEditorMode, viewMode, setViewMode, setActiveDevice } = useIframeModeStore()
   const [liveSections, setLiveSections] = useState<EditorSection[] | null>(null)
   const [liveSelectedSectionId, setLiveSelectedSectionId] = useState<string | null>(null)
 
@@ -103,6 +103,14 @@ export default function HomePage() {
       }
       if (event.data.type === 'VIEW_MODE_UPDATE') {
         setViewMode(event.data.mode)
+      }
+      if (event.data.type === 'DEVICE_MODE_UPDATE') {
+        const newDevice = event.data.device
+        setActiveDevice(newDevice)
+        // Check current store state before updating to avoid localStorage write loops
+        if (useEditorStore.getState().activeDevice !== newDevice) {
+          setStoreActiveDevice(newDevice)
+        }
       }
     }
 

@@ -16,3 +16,10 @@ export function formatPrice(amount: number, currency = 'MAD'): string {
 export function calculateDiscountPercent(price: number, compareAtPrice: number): number {
   return Math.round(((compareAtPrice - price) / compareAtPrice) * 100);
 }
+
+export function getResponsiveSetting(settings: any, key: string, activeDevice: 'desktop' | 'mobile') {
+  if (activeDevice === 'mobile') {
+    return settings?.[`${key}_mobile`] ?? settings?.[key];
+  }
+  return settings?.[key];
+}

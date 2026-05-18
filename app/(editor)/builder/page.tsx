@@ -197,12 +197,11 @@ export default function BuilderPage() {
 
   // Broadcast device mode (Desktop/Mobile)
   useEffect(() => {
-    const activeDevice = useEditorStore.getState().activeDevice
     iframeRef.current?.contentWindow?.postMessage(
       { type: 'DEVICE_MODE_UPDATE', device: activeDevice },
       '*'
     )
-  }, [useEditorStore.getState().activeDevice])
+  }, [activeDevice])
 
   const safePage = (currentPage && !currentPage.startsWith('/builder')) ? currentPage : '/'
 
